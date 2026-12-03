@@ -13,9 +13,10 @@ O **DSM Conecta** tem como proposta desenvolver uma aplicação integrada, utili
 - MQTT
 
 ### Frontend
-- HTML
+- React.js
+- React Router
+- Vite
 - CSS
-- JavaScript
 
 ### Ferramentas
 - Git
@@ -103,6 +104,25 @@ npm start
 ```
 
 O front-end é servido pelo backend. Com o servidor ativo, a página inicial fica em `http://localhost:5000/`, o acesso administrativo em `http://localhost:5000/admin` e a documentação da API em `http://localhost:5000/api/docs`.
+
+### Frontend React
+
+O frontend foi migrado para React.js com Vite. Para desenvolvimento separado:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+A interface fica em `http://localhost:5173` e as chamadas `/api` são encaminhadas para o backend em `http://localhost:5000`.
+
+Antes de iniciar o backend com o frontend React em produção, gere os arquivos compilados:
+
+```bash
+cd frontend
+npm run build
+```
 
 Para criar a primeira conta administrativa, configure `MONGODB_URI` e execute `npm run admin:create`. O comando solicita nome, e-mail e senha no terminal. Configure também `ADMIN_TOKEN_SECRET` com um valor privado e estável para manter as sessões válidas entre reinicializações.
 
