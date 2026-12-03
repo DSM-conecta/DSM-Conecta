@@ -19,9 +19,12 @@ const saudeRoutes = require('./routes/saudeRoutes');
  */
 function createApp() {
   const app = express();
+  const reactDist = path.join(__dirname, '../../frontend/dist');
+  const reactIndex = path.join(reactDist, 'index.html');
 
   app.disable('x-powered-by');
   app.use(express.json({ limit: '100kb' }));
+  app.use(express.static(reactDist));
   app.use(express.static(path.join(__dirname, '../../frontend')));
 
   const api = express.Router();
@@ -40,6 +43,16 @@ function createApp() {
   // O endereço sem prefixo continua valendo porque o front-end atual o usa.
   app.use('/api', api);
   app.use('/', api);
+
+  app.use((req, res, next) => {
+    if (req.method !== 'GET' || req.path.startsWith('/api') || req.path === '/api') {
+      return next();
+    }
+    if (req.accepts('html')) {
+      return res.sendFile(reactIndex);
+    }
+    return next();
+  });
 
   // Rota inexistente dentro da API → JSON (e não a página HTML padrão).
   app.use('/api', (req, res) => res.status(404).json({ mensagem: 'Rota não encontrada.' }));
