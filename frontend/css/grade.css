@@ -4,6 +4,10 @@
     gap: 18px;
 }
 
+.pesquisa-grade {
+    margin-top: 24px;
+}
+
 .materias,
 .cursos-preparatorios {
     padding: 25px;

@@ -19,6 +19,27 @@ const defaultGrade = [
   'Matemática para Computação',
 ];
 
+async function enviarFormularioPublico(form, dados, setStatus, setErro) {
+  setErro(false);
+  setStatus('Enviando suas respostas…');
+  try {
+    const resposta = await fetch('/api/formularios', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(dados),
+    });
+    const resultado = await resposta.json().catch(() => ({}));
+    if (!resposta.ok) throw new Error(resultado.mensagem || 'Não foi possível enviar suas respostas.');
+    form.reset();
+    setStatus('Respostas enviadas. Obrigado pela participação!');
+  } catch (error) {
+    setErro(true);
+    setStatus(error.message === 'Failed to fetch'
+      ? 'Não foi possível conectar ao servidor. Tente novamente mais tarde.'
+      : error.message);
+  }
+}
+
 function Header({ admin = false }) {
   return (
     <header className={admin ? 'admin-site-header' : undefined}>
@@ -95,6 +116,13 @@ function Grade() {
           <div className="materias"><h2>Disciplinas do curso</h2><ul>{materias.map((materia) => <li key={materia}>{materia}</li>)}</ul></div>
           <div className="cursos-preparatorios"><h2>Preparação para o vestibular</h2><ul><li>Aprova Fatec</li><li>Vestec</li><li>Estratégia Vestibulares</li></ul></div>
         </section>
+        <section className="cartao-formulario pesquisa-grade" aria-labelledby="titulo-pesquisa-grade">
+          <div className="cabecalho-cartao">
+            <span className="icone-cartao" aria-hidden="true">✓</span>
+            <div><h2 id="titulo-pesquisa-grade">O que você achou da grade?</h2><p>Ajude a equipe a entender quais disciplinas e áreas despertam seu interesse.</p></div>
+          </div>
+          <FormularioGrade materias={materias} />
+        </section>
       </main>
     </>
   );
@@ -122,19 +150,20 @@ function Formulario() {
   const [erro, setErro] = useState(false);
   async function enviar(event) {
     event.preventDefault();
-    setErro(false);
-    setStatus('Enviando sua mensagem…');
-    const dados = Object.fromEntries(new FormData(event.currentTarget).entries());
-    try {
-      const resposta = await fetch('/api/formularios', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(dados) });
-      const resultado = await resposta.json();
-      if (!resposta.ok) throw new Error(resultado.mensagem || 'Não foi possível enviar a mensagem.');
-      event.currentTarget.reset();
-      setStatus('Mensagem enviada. Obrigado por entrar em contato!');
-    } catch (error) {
-      setErro(true);
-      setStatus(error.message === 'Failed to fetch' ? 'Não foi possível conectar ao servidor. Tente novamente mais tarde.' : error.message);
-    }
+    const form = event.currentTarget;
+    const respostas = Object.fromEntries(new FormData(form).entries());
+    const mensagem = [
+      `Interesse: ${respostas.assunto}`,
+      `Como conheceu o curso: ${respostas.origem}`,
+      `Pretende ingressar no DSM: ${respostas.ingresso}`,
+      `Mensagem: ${respostas.mensagem}`,
+    ].join('\n');
+    await enviarFormularioPublico(form, {
+      nome: respostas.nome,
+      email: respostas.email,
+      assunto: 'Interesse no curso',
+      mensagem,
+    }, setStatus, setErro);
   }
   return (
     <>
@@ -148,14 +177,65 @@ function Formulario() {
               <label>Nome completo *<input name="nome" autoComplete="name" required maxLength="120" placeholder="Como podemos chamar você?" /></label>
               <label>E-mail *<input name="email" type="email" autoComplete="email" required maxLength="180" placeholder="voce@exemplo.com" /></label>
             </div>
-            <label>O que você gostaria de saber?<select name="assunto" required defaultValue=""><option value="" disabled>Selecione um assunto</option><option value="curso">Sobre o curso e as disciplinas</option><option value="ingresso">Vestibular e formas de ingresso</option><option value="projetos">Projetos e oportunidades</option><option value="outro">Outro assunto</option></select></label>
-            <label>Sua mensagem *<textarea name="mensagem" rows="5" required maxLength="1500" placeholder="Escreva sua dúvida ou mensagem" /></label>
-            <div className="rodape-formulario"><p>Seus dados serão usados apenas para responder a esta mensagem.</p><button className="botao-primario" type="submit">Enviar mensagem</button></div>
+            <label>Qual assunto mais interessa a você?<select name="assunto" required defaultValue=""><option value="" disabled>Selecione um assunto</option><option value="curso e disciplinas">Sobre o curso e as disciplinas</option><option value="vestibular">Vestibular e formas de ingresso</option><option value="projetos">Projetos e oportunidades</option><option value="outro">Outro assunto</option></select></label>
+            <div className="grade-campos">
+              <label>Como conheceu o curso?<select name="origem" required defaultValue=""><option value="" disabled>Selecione uma opção</option><option value="Pesquisa na internet">Pesquisa na internet</option><option value="Redes sociais">Redes sociais</option><option value="Indicação">Indicação</option><option value="Fatec">Fatec</option><option value="Outro">Outro</option></select></label>
+              <label>Pretende ingressar no DSM?<select name="ingresso" required defaultValue=""><option value="" disabled>Selecione uma opção</option><option value="Sim">Sim</option><option value="Ainda estou avaliando">Ainda estou avaliando</option><option value="Não">Não</option></select></label>
+            </div>
+            <label>Sua dúvida ou comentário *<textarea name="mensagem" rows="5" required maxLength="1000" placeholder="Conte o que gostaria de saber sobre o curso" /></label>
+            <div className="rodape-formulario"><p>Seus dados serão usados apenas para responder a esta mensagem.</p><button className="botao-primario" type="submit">Enviar respostas</button></div>
             <p className={`mensagem-formulario ${erro ? 'erro' : ''}`} role="status" aria-live="polite">{status}</p>
           </form>
         </section>
       </main>
     </>
+  );
+}
+
+function FormularioGrade({ materias }) {
+  const [status, setStatus] = useState('');
+  const [erro, setErro] = useState(false);
+
+  async function enviar(event) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const respostas = Object.fromEntries(new FormData(form).entries());
+    const mensagem = [
+      `Avaliação da grade: ${respostas.avaliacao}`,
+      `Disciplina de maior interesse: ${respostas.disciplina}`,
+      `Área profissional de interesse: ${respostas.area}`,
+      `Comentário: ${respostas.comentario || 'Não informado'}`,
+    ].join('\n');
+    await enviarFormularioPublico(form, {
+      nome: respostas.nome,
+      email: respostas.email,
+      assunto: 'Avaliação da grade curricular',
+      mensagem,
+    }, setStatus, setErro);
+  }
+
+  return (
+    <form onSubmit={enviar}>
+      <div className="grade-campos">
+        <label>Nome completo *<input name="nome" autoComplete="name" required maxLength="120" placeholder="Seu nome" /></label>
+        <label>E-mail *<input name="email" type="email" autoComplete="email" required maxLength="180" placeholder="voce@exemplo.com" /></label>
+      </div>
+      <label>O que achou das disciplinas apresentadas? *
+        <select name="avaliacao" required defaultValue=""><option value="" disabled>Selecione uma avaliação</option><option value="Muito interessante">Muito interessante</option><option value="Interessante">Interessante</option><option value="Quero conhecer mais">Quero conhecer mais</option><option value="Não corresponde ao que procuro">Não corresponde ao que procuro</option></select>
+      </label>
+      <div className="grade-campos">
+        <label>Qual disciplina mais chamou sua atenção? *
+          <select name="disciplina" required defaultValue=""><option value="" disabled>Selecione uma disciplina</option>{materias.map((materia) => <option key={materia} value={materia}>{materia}</option>)}
+          </select>
+        </label>
+        <label>Qual área profissional mais interessa a você? *
+          <select name="area" required defaultValue=""><option value="" disabled>Selecione uma área</option><option value="Desenvolvimento web e mobile">Desenvolvimento web e mobile</option><option value="Banco de dados">Banco de dados</option><option value="Análise e engenharia de software">Análise e engenharia de software</option><option value="Redes e infraestrutura">Redes e infraestrutura</option><option value="Ainda não sei">Ainda não sei</option></select>
+        </label>
+      </div>
+      <label>Quer deixar uma sugestão? <textarea name="comentario" rows="4" maxLength="700" placeholder="Conte o que gostaria de aprender ou saber melhor" /></label>
+      <div className="rodape-formulario"><p>As respostas ajudam a entender o interesse pela grade curricular.</p><button className="botao-primario" type="submit">Enviar avaliação</button></div>
+      <p className={`mensagem-formulario ${erro ? 'erro' : ''}`} role="status" aria-live="polite">{status}</p>
+    </form>
   );
 }
 
