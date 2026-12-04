@@ -1,5 +1,84 @@
+/* =====================================================
+   STYLE.CSS — base global do site (carregar PRIMEIRO)
+   Contém: fontes, tokens de design, reset, cabeçalho,
+   menu fixo e componentes compartilhados (cartões e listas).
+
+   Paleta: branco · cinza · vermelho
+   Tipografia: Fraunces (títulos) + Inter (interface)
+===================================================== */
+
+@import url("https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap");
+
+
 /* =========================
-   CONFIGURAÇÕES GERAIS
+   TOKENS DE DESIGN
+========================= */
+
+:root {
+    /* Vermelho (cor de ação e destaque) */
+    --vermelho: #c8102e;
+    --vermelho-hover: #a50d26;
+    --vermelho-escuro: #7f0a1d;
+    --vermelho-claro: #fdecef;
+    --vermelho-sobre-escuro: #ff7285;
+
+    /* Cinzas (neutros) */
+    --cinza-50: #fafafa;
+    --cinza-100: #f4f4f5;
+    --cinza-200: #e4e4e7;
+    --cinza-300: #d4d4d8;
+    --cinza-400: #a1a1aa;
+    --cinza-500: #71717a;
+    --cinza-600: #52525b;
+    --cinza-700: #3f3f46;
+    --cinza-900: #18181b;
+    --grafite: #202024;
+
+    --branco: #ffffff;
+
+    /* Semânticas (uso funcional, não decorativo) */
+    --erro: #b42318;
+    --erro-fundo: #fef3f2;
+    --sucesso: #15803d;
+    --sucesso-fundo: #f0fdf4;
+    --alerta: #b45309;
+
+    /* Tipografia */
+    --fonte-titulo: "Fraunces", Georgia, "Times New Roman", serif;
+    --fonte-texto: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+
+    /* Escala de espaçamento (base 4px) */
+    --e1: 4px;
+    --e2: 8px;
+    --e3: 12px;
+    --e4: 16px;
+    --e5: 24px;
+    --e6: 32px;
+    --e7: 48px;
+    --e8: 64px;
+
+    /* Forma */
+    --raio-cartao: 12px;
+    --raio-campo: 8px;
+    --borda: 1px solid var(--cinza-200);
+
+    /* Elevação */
+    --sombra-1: 0 1px 2px rgba(24, 24, 27, .05);
+    --sombra-2: 0 1px 2px rgba(24, 24, 27, .04), 0 10px 28px rgba(24, 24, 27, .06);
+    --sombra-foco: 0 0 0 4px rgba(200, 16, 46, .18);
+
+    /* Layout */
+    --largura-site: 1040px;
+    --largura-estreita: 720px;
+    --margem-lateral: max(20px, calc((100% - 1120px) / 2));
+    --altura-toque: 46px;
+
+    --transicao: .18s ease;
+}
+
+
+/* =========================
+   RESET E BASE
 ========================= */
 
 * {
@@ -8,73 +87,347 @@
     box-sizing: border-box;
 }
 
+html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+}
+
 body {
-    background-color: #1c1c1c;
-    color: #ffffff;
-    font-family: Arial, sans-serif;
+    min-height: 100vh;
+    background-color: var(--cinza-100);
+    color: var(--cinza-900);
+    font-family: var(--fonte-texto);
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3 {
+    font-family: var(--fonte-titulo);
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -.01em;
+}
+
+img {
+    display: block;
+    max-width: 100%;
+}
+
+a {
+    color: var(--vermelho);
+    text-underline-offset: 3px;
+}
+
+a:hover {
+    color: var(--vermelho-hover);
+}
+
+::selection {
+    background: var(--vermelho);
+    color: var(--branco);
+}
+
+:focus-visible {
+    outline: 3px solid var(--vermelho);
+    outline-offset: 2px;
+    border-radius: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+
+    *,
+    *::before,
+    *::after {
+        transition: none !important;
+        animation: none !important;
+    }
 }
 
 
 /* =========================
-   CABEÇALHO
+   CABEÇALHO (identidade)
+   O <header> não gera caixa própria para que o menu
+   possa ficar fixo no topo durante toda a rolagem.
 ========================= */
 
 header {
-    padding: 25px 30px 0;
+    display: contents;
 }
 
 .cabecalho {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: var(--e5);
 
-    margin-bottom: 15px;
+    padding: var(--e4) var(--margem-lateral);
+    background: var(--branco);
 }
 
-.instituicao p,
-.curso p {
-    font-size: 14px;
+.instituicao h1 {
+    font-size: 24px;
+    line-height: 1.15;
+    color: var(--cinza-900);
 }
 
+.instituicao h2,
 .instituicao p {
-    margin-bottom: 2px;
+    margin-top: 2px;
+    color: var(--cinza-600);
+    font-family: var(--fonte-texto);
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: .02em;
+}
+
+.curso h2,
+.curso p {
+    padding-left: var(--e3);
+    border-left: 3px solid var(--vermelho);
+
+    color: var(--cinza-700);
+    font-family: var(--fonte-texto);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: 0;
+    text-align: left;
 }
 
 
-/* MENU*/
+/* =========================
+   MENU (fixo no topo)
+========================= */
 
 nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+
     display: flex;
-    justify-content: space-around;
-    align-items: center;
+    align-items: stretch;
+    gap: var(--e1);
 
-    background-color: #392c9e;
+    padding: 0 var(--margem-lateral);
 
-    height: 38px;
-    border-radius: 20px;
-
-    overflow: hidden;
+    background: rgba(255, 255, 255, .94);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    border-top: var(--borda);
+    border-bottom: var(--borda);
+    box-shadow: var(--sombra-1);
 }
 
 nav a {
-    color: #ffffff;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: 52px;
+
+    padding: 0 var(--e4);
+
+    color: var(--cinza-600);
     text-decoration: none;
-
     font-size: 14px;
+    font-weight: 500;
+    white-space: nowrap;
 
-    padding: 9px 25px;
+    transition: color var(--transicao), background-color var(--transicao);
+}
 
-    transition: background-color 0.2s;
+/* indicador inferior */
+nav a::after {
+    content: "";
+    position: absolute;
+    left: var(--e4);
+    right: var(--e4);
+    bottom: 0;
+    height: 3px;
+    border-radius: 3px 3px 0 0;
+    background: var(--vermelho);
+    transform: scaleX(0);
+    transition: transform var(--transicao);
 }
 
 nav a:hover {
-    background-color: #4b3bbb;
+    color: var(--cinza-900);
+    background: var(--cinza-50);
 }
 
+nav a:hover::after {
+    transform: scaleX(.4);
+}
+
+/* Página atual: use class="ativo" ou aria-current="page" no link */
+nav a[aria-current="page"],
+nav a.ativo,
+nav a.active {
+    color: var(--vermelho);
+    font-weight: 600;
+}
+
+nav a[aria-current="page"]::after,
+nav a.ativo::after,
+nav a.active::after {
+    transform: scaleX(1);
+}
+
+
+/* =========================
+   COMPONENTE: CARTÃO
+   Visual único para todos os blocos de conteúdo.
+   O espaçamento interno é definido em cada página.
+========================= */
+
+.texto-curso,
+.imagem-fatec,
+.parcerias,
+.equipe,
+.sobre-curso,
+.materias,
+.cursos-preparatorios,
+.cartao-formulario,
+.cartao-contato,
+.login-card,
+.cartao-resumo,
+.cartao-dados {
+    border: var(--borda);
+    border-radius: var(--raio-cartao);
+    background: var(--branco);
+    box-shadow: var(--sombra-2);
+}
+
+.texto-curso,
+.parcerias,
+.equipe,
+.sobre-curso,
+.materias,
+.cursos-preparatorios {
+    transition: border-color var(--transicao), box-shadow var(--transicao);
+}
+
+.texto-curso:hover,
+.parcerias:hover,
+.equipe:hover,
+.sobre-curso:hover,
+.materias:hover,
+.cursos-preparatorios:hover {
+    border-color: var(--cinza-300);
+}
+
+/* Título de cartão: serifa com um traço vermelho curto abaixo */
+.equipe h2,
+.sobre-curso h2,
+.materias h2,
+.cursos-preparatorios h2,
+.texto-curso h2,
+.parcerias h2 {
+    color: var(--cinza-900);
+}
+
+.equipe h2::after,
+.sobre-curso h2::after,
+.materias h2::after,
+.cursos-preparatorios h2::after,
+.texto-curso h2::after,
+.parcerias h2::after {
+    content: "";
+    display: block;
+    width: 32px;
+    height: 3px;
+    margin-top: var(--e2);
+    border-radius: 3px;
+    background: var(--vermelho);
+}
+
+
+/* =========================
+   COMPONENTE: LISTA DE ITENS
+========================= */
+
+.equipe ul,
+.sobre-curso ul,
+.materias ul,
+.cursos-preparatorios ul {
+    display: grid;
+    gap: var(--e2);
+    list-style: none;
+}
+
+.equipe li,
+.sobre-curso li,
+.materias li,
+.cursos-preparatorios li {
+    position: relative;
+    padding: var(--e3) var(--e4) var(--e3) 36px;
+    border: var(--borda);
+    border-radius: var(--raio-campo);
+    background: var(--cinza-50);
+    color: var(--cinza-700);
+    font-size: 15px;
+    line-height: 1.5;
+
+    transition: background-color var(--transicao), border-color var(--transicao), color var(--transicao);
+}
+
+/* marcador vermelho */
+.equipe li::before,
+.sobre-curso li::before,
+.materias li::before,
+.cursos-preparatorios li::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: var(--e4);
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--vermelho);
+    transform: translateY(-50%);
+}
+
+.equipe li:hover,
+.sobre-curso li:hover,
+.materias li:hover,
+.cursos-preparatorios li:hover {
+    border-color: var(--cinza-300);
+    background: var(--branco);
+    color: var(--cinza-900);
+}
+
+
+/* =========================
+   RESPONSIVO
+========================= */
+
 @media (max-width: 760px) {
-    header { padding: 20px 14px 0; }
-    .cabecalho { align-items: flex-start; flex-direction: column; gap: 9px; }
-    .curso h2 { text-align: left; }
-    nav { height: auto; min-height: 38px; flex-wrap: wrap; justify-content: flex-start; }
-    nav a { flex: 1 1 auto; padding: 10px 12px; text-align: center; }
+    .cabecalho {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: var(--e3);
+        padding-top: var(--e4);
+        padding-bottom: var(--e4);
+    }
+
+    .instituicao h1 { font-size: 21px; }
+
+    nav {
+        flex-wrap: wrap;
+        padding: 0 var(--e2);
+    }
+
+    nav a {
+        flex: 1 1 auto;
+        justify-content: center;
+        min-height: var(--altura-toque);
+        padding: 0 var(--e3);
+    }
+
+    nav a::after {
+        left: var(--e3);
+        right: var(--e3);
+    }
 }
