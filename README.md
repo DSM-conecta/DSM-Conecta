@@ -1,185 +1,65 @@
 # DSM Conecta
 
-Projeto desenvolvido por estudantes do curso de **Desenvolvimento de Software Multiplataforma (DSM)** da FATEC.
+[![CI](https://github.com/DSM-conecta/DSM-Conecta/actions/workflows/ci.yml/badge.svg)](https://github.com/DSM-conecta/DSM-Conecta/actions/workflows/ci.yml)
 
-O **DSM Conecta** tem como proposta desenvolver uma aplicação integrada, utilizando tecnologias de desenvolvimento web, banco de dados e comunicação por mensagens.
+Plataforma de divulgação do curso de **Desenvolvimento de Software Multiplataforma (DSM)** da **Fatec Zona Sul – Dom Paulo Evaristo Arns**, desenvolvida por estudantes do próprio curso.
 
-## Tecnologias utilizadas
+O DSM Conecta apresenta o curso a quem quer ingressar, recebe dúvidas e opiniões dos visitantes e oferece à equipe um painel administrativo com **telemetria em tempo real** do uso do site.
 
-### Backend
-- Node.js
-- JavaScript
-- MongoDB
-- MQTT
+> Para aprender a usar a plataforma, consulte o **Manual do Usuário** em [`docs/Manual-do-Usuario.docx`](docs/Manual-do-Usuario.docx).
 
-### Frontend
-- React.js
-- React Router
-- Vite
-- CSS
+## Sumário
 
-### Ferramentas
-- Git
-- GitHub
-- Visual Studio Code
+- [Funcionalidades](#funcionalidades)
+- [Tecnologias](#tecnologias)
+- [Arquitetura](#arquitetura)
+- [Estrutura do projeto](#estrutura-do-projeto)
+- [Como executar](#como-executar)
+- [Variáveis de ambiente](#variáveis-de-ambiente)
+- [Aplicativo mobile](#aplicativo-mobile)
+- [API REST](#api-rest)
+- [Testes e qualidade](#testes-e-qualidade)
+- [Equipe](#equipe)
 
-## Estrutura do projeto
+## Funcionalidades
 
-```text
-DSM-Conecta/
-│
-├── backend/
-│   ├── src/
-│   │   └── config/
-│   ├── package.json
-│   └── package-lock.json
-│
-├── frontend/
-│
-└── README.md
-````
+### Site público
 
-## Backend
+- **Tela inicial** com a apresentação do curso.
+- **Grade curricular** com as disciplinas e os cursos preparatórios para o vestibular, mais uma pesquisa de opinião sobre a grade.
+- **Sobre nós**, com a equipe do projeto.
+- **Formulário** para dúvidas e interesse no curso.
+- **Contato** com endereço, telefone e site oficial da Fatec Zona Sul.
 
-O backend é responsável pela lógica da aplicação, pelo gerenciamento das informações e pela comunicação com os serviços utilizados no projeto.
+### Painel administrativo (`/admin`)
 
-O desenvolvimento é realizado utilizando **Node.js**, permitindo a criação e execução dos serviços necessários para o funcionamento da aplicação.
+- Login por e-mail e senha, com sessão de 8 horas.
+- **Visão geral**: total de acessos, páginas visitadas, mensagens recebidas e gráfico de acessos por página.
+- **Grade curricular**: edição das disciplinas, com histórico das últimas publicações.
+- **Respostas do formulário**: lista das mensagens enviadas pelos visitantes.
+- **Tempo real**: contadores, gráfico e mensagens se atualizam sozinhos, com indicador do estado da conexão MQTT.
 
-## Banco de dados
+### Telemetria
 
-O projeto utiliza o **MongoDB** para armazenamento dos dados da aplicação.
+- Cada visita às páginas públicas gera um registro anônimo (página, plataforma, data e hora).
+- O backend também assina mensagens MQTT em `dsm/#` e grava tudo no MongoDB.
+- Um motor estatístico calcula média móvel e desvio para detectar anomalias nas leituras.
 
-A conexão com o banco de dados deve ser configurada por meio das variáveis de ambiente do projeto.
+## Tecnologias
 
-## Comunicação MQTT
+| Camada | Tecnologias |
+|---|---|
+| Backend | Node.js, Express, Mongoose |
+| Banco de dados | MongoDB |
+| Mensageria | MQTT (Eclipse Mosquitto) |
+| Tempo real | Server-Sent Events (SSE) |
+| Frontend web | React, React Router, Vite |
+| App mobile | Expo, React Native |
+| Documentação da API | OpenAPI / Swagger UI |
+| Testes e qualidade | Jest, ESLint, GitHub Actions |
+| Infraestrutura de apoio | Docker Compose |
 
-O **MQTT** é utilizado para realizar a comunicação por mensagens entre os componentes do sistema.
-
-A utilização desse protocolo permite o envio e recebimento de informações de forma eficiente e assíncrona.
-
-## Como executar o projeto
-
-### Pré-requisitos
-
-Para executar o projeto, é necessário ter instalado:
-
-* Node.js
-* npm
-* Git
-* MongoDB
-* Um broker MQTT
-
-### Clonar o repositório
-
-```bash
-git clone https://github.com/DSM-conecta/DSM-Conecta.git
-```
-
-Depois, entre na pasta do projeto:
-
-```bash
-cd DSM-Conecta
-```
-
-### Executar o Backend
-
-Entre na pasta do backend:
-
-```bash
-cd backend
-```
-
-Instale as dependências:
-
-```bash
-npm install
-```
-
-Copie `.env.example` para `.env` e preencha as variáveis (veja abaixo).
-
-Depois, execute o projeto (`npm run dev` reinicia sozinho ao salvar arquivos):
-
-```bash
-npm start
-```
-
-O front-end é servido pelo backend. Com o servidor ativo, a página inicial fica em `http://localhost:5000/`, o acesso administrativo em `http://localhost:5000/admin` e a documentação da API em `http://localhost:5000/api/docs`.
-
-### Frontend React
-
-O frontend foi migrado para React.js com Vite. Para desenvolvimento separado:
-
-```bash
-cd frontend
-npm install
-npm run dev
-```
-
-A interface fica em `http://localhost:5173` e as chamadas `/api` são encaminhadas para o backend em `http://localhost:5000`.
-
-Antes de iniciar o backend com o frontend React em produção, gere os arquivos compilados:
-
-```bash
-cd frontend
-npm run build
-```
-
-Para criar a primeira conta administrativa, configure `MONGODB_URI` e execute `npm run admin:create`. O comando solicita nome, e-mail e senha no terminal. Configure também `ADMIN_TOKEN_SECRET` com um valor privado e estável para manter as sessões válidas entre reinicializações.
-
-## Variáveis de ambiente
-
-As configurações sensíveis do projeto ficam em `backend/.env` (copie `backend/.env.example`).
-
-```env
-PORT=5000
-MONGODB_URI=mongodb://localhost:27017/dsmconecta
-ADMIN_TOKEN_SECRET=troque-por-um-valor-longo-e-aleatorio
-MQTT_BROKER=localhost
-MQTT_PORT=1883
-MQTT_USER=dsm-mosquitto
-MQTT_PASSWORD=senha-do-mosquitto
-MQTT_TOPICO=dsm/#
-MQTT_HABILITADO=true
-```
-
-O arquivo `.env` não deve ser enviado para o repositório quando contiver senhas, chaves ou outras informações privadas.
-
-## Subindo banco e broker com Docker
-
-```bash
-# 1) cria o arquivo de senhas do Mosquitto (uma vez; ele não vai para o Git)
-docker run --rm -v "$PWD":/work eclipse-mosquitto:2.0 \
-  mosquitto_passwd -c -b /work/mosquitto_passwords.txt dsm-mosquitto SUA_SENHA
-
-# 2) sobe MongoDB + Mosquitto
-docker compose up -d
-```
-
-Use o mesmo usuário e senha em `MQTT_USER` e `MQTT_PASSWORD`.
-
-## API REST (documentada e autenticada)
-
-- **Documentação interativa (Swagger UI):** `http://localhost:5000/api/docs`
-- **Especificação OpenAPI (JSON):** `http://localhost:5000/api/openapi.json` (código em `backend/src/docs/openapi.js`)
-- **Prefixo:** `/api/...`. Os endereços sem `/api` continuam funcionando por compatibilidade.
-
-**Autenticação:** `POST /api/administradores/login` devolve um token; envie-o em `Authorization: Bearer <token>` (vale 8 h). No Swagger UI use o botão **Authorize**. Rotas com cadeado na documentação exigem o token.
-
-| Grupo | Endpoints principais | Acesso |
-|---|---|---|
-| Conteúdo | `GET /painel/grade-atual`, `GET/POST/PUT/DELETE /painel`, `POST/GET /formularios` | leitura da grade e envio de mensagem são públicos; o resto exige token |
-| Métricas | `GET /metricas/resumo`, `GET /metricas/acessos?dias=&setor=&plataforma=` | token |
-| Tempo real | `GET /tempo-real/eventos` (SSE), `GET /tempo-real/status` | token |
-| Telemetria | `POST /telemetria` (público), `GET/PUT/DELETE /telemetria` | leitura/alteração exige token |
-| Pesquisas | `POST /fg`, `POST /fgc` (públicos); leitura/alteração exige token | misto |
-| Administradores | `/administradores` | token (login é público) |
-| Sistema | `GET /saude` | público |
-
-Ao criar uma rota nova, documente-a em `openapi.js`: o teste `tests/api/docs.test.js` confere se tudo que está documentado existe e se as rotas marcadas como protegidas realmente recusam quem não tem token.
-
-Resumo completo das mudanças, mapa front-end ↔ back-end e pendências: [`docs/API-E-TEMPO-REAL.md`](docs/API-E-TEMPO-REAL.md).
-
-## Canal em tempo real
+## Arquitetura
 
 ```text
 site/app ──MQTT──► Mosquitto ──► backend (subscriber dsm/#) ──► MongoDB
@@ -188,32 +68,214 @@ site ──HTTP POST /api/telemetria──────────────�
                               painel administrativo ◄── SSE ◄── barramento de eventos
 ```
 
-- **MQTT:** o backend assina `dsm/#` assim que sobe (`MQTT_HABILITADO=false` desliga). Para testar, com o servidor rodando: `node src/mqtt/telemetriaPublisher.js` (dentro de `backend/`).
-- **SSE:** `GET /api/tempo-real/eventos` envia os eventos `status`, `telemetria`, `formulario` e `painel` assim que acontecem. O painel administrativo usa esse fluxo: contadores, gráfico e lista de mensagens atualizam sozinhos, e o selo "Tempo real ativo" mostra se o MQTT está conectado.
-- **Verificar se está em operação:** `GET /api/saude` (público) mostra `mqtt.conectado`; `GET /api/tempo-real/status` (token) mostra também quantos painéis estão ligados.
+O backend em Express serve a API (`/api`), a documentação (`/api/docs`) e o frontend compilado (`frontend/dist`).
 
-## Desenvolvimento
+## Estrutura do projeto
 
-O projeto está sendo desenvolvido de forma incremental, com as funcionalidades sendo implementadas ao longo das iterações definidas para o projeto.
+```text
+DSM-Conecta/
+├── .github/workflows/ci.yml   # Integração contínua (lint + testes)
+├── backend/
+│   ├── index.js               # Ponto de entrada do servidor
+│   ├── scripts/               # Criação de admin e teste de carga
+│   ├── src/
+│   │   ├── app.js             # Montagem do app Express
+│   │   ├── config/            # Banco, MQTT e servidor
+│   │   ├── controllers/       # Regras de cada rota
+│   │   ├── docs/openapi.js    # Especificação da API
+│   │   ├── middleware/        # Autenticação de administrador
+│   │   ├── models/            # Modelos do MongoDB
+│   │   ├── mqtt/              # Publisher e subscriber de telemetria
+│   │   ├── realtime/          # Barramento de eventos e SSE
+│   │   ├── routes/            # Rotas da API
+│   │   ├── services/          # Métricas, painel e motor estatístico
+│   │   └── validators/        # Validação das pesquisas
+│   └── tests/                 # Testes de API e validadores
+├── frontend/
+│   ├── src/main.jsx           # Aplicação React (site e painel)
+│   ├── DSM-conecta/           # Aplicativo mobile (Expo)
+│   └── vite.config.js
+├── docker-compose.yml         # MongoDB + Mosquitto
+├── mosquitto.conf
+└── README.md
+```
 
-A separação entre `frontend` e `backend` facilita a organização do código e o desenvolvimento das diferentes partes da aplicação.
+## Como executar
+
+### Pré-requisitos
+
+- Node.js 20 ou superior e npm
+- Git
+- MongoDB e um broker MQTT (ou Docker, para subir os dois com um comando)
+
+### 1. Clonar o repositório
+
+```bash
+git clone https://github.com/DSM-conecta/DSM-Conecta.git
+cd DSM-Conecta
+```
+
+### 2. Subir MongoDB e Mosquitto com Docker (opcional)
+
+Crie o arquivo de senhas do Mosquitto (uma única vez; ele não vai para o Git):
+
+```bash
+docker run --rm -v "$PWD":/work eclipse-mosquitto:2.0 \
+  mosquitto_passwd -c -b /work/mosquitto_passwords.txt dsm-mosquitto SUA_SENHA
+```
+
+Depois suba os serviços:
+
+```bash
+docker compose up -d
+```
+
+Use o mesmo usuário e senha em `MQTT_USER` e `MQTT_PASSWORD` do arquivo `.env`.
+
+### 3. Configurar e iniciar o backend
+
+```bash
+cd backend
+npm install
+cp .env.example .env   # edite o .env com os seus valores
+npm start
+```
+
+### 4. Gerar o frontend
+
+Em outro terminal, na raiz do projeto:
+
+```bash
+cd frontend
+npm install
+npm run build
+```
+
+Reinicie o backend para que ele sirva os arquivos compilados.
+
+### 5. Acessar
+
+| O quê | Endereço |
+|---|---|
+| Site | http://localhost:5000/ |
+| Painel administrativo | http://localhost:5000/admin |
+| Documentação da API | http://localhost:5000/api/docs |
+| Estado do sistema | http://localhost:5000/api/saude |
+
+Ao iniciar, o terminal exibe um **QR Code** com o endereço do site na rede local, útil para abrir a plataforma no celular.
+
+### Conta de administrador
+
+Ao iniciar, o backend cria ou atualiza a conta principal do painel com `ADMIN_EMAIL` e `ADMIN_PASSWORD`. Para criar outras contas:
+
+```bash
+cd backend
+npm run admin:create
+```
+
+O comando pede nome, e-mail e senha no terminal.
+
+> ⚠️ **Segurança:** se `ADMIN_EMAIL` e `ADMIN_PASSWORD` não forem definidos, o sistema usa valores padrão de desenvolvimento. **Sempre defina credenciais próprias antes de publicar a aplicação.**
+
+### Desenvolvimento do frontend
+
+Para trabalhar na interface com recarregamento automático:
+
+```bash
+cd frontend
+npm run dev
+```
+
+A interface abre em `http://localhost:5173` e encaminha as chamadas `/api` para o backend em `http://localhost:5000`.
+
+### Testando o canal MQTT
+
+Com o servidor em execução, publique uma mensagem de telemetria de exemplo:
+
+```bash
+cd backend
+node src/mqtt/telemetriaPublisher.js
+```
+
+## Variáveis de ambiente
+
+As configurações ficam em `backend/.env` (modelo em `backend/.env.example`).
+
+| Variável | Descrição | Exemplo |
+|---|---|---|
+| `PORT` | Porta do servidor | `5000` |
+| `MONGODB_URI` | Endereço do MongoDB | `mongodb://localhost:27017/dsmconecta` |
+| `ADMIN_TOKEN_SECRET` | Segredo que assina as sessões de administrador. Use um valor longo, aleatório e fixo | `troque-por-um-valor-longo-e-aleatorio` |
+| `ADMIN_EMAIL` | E-mail da conta principal do painel | `admin@exemplo.com` |
+| `ADMIN_PASSWORD` | Senha da conta principal do painel | defina uma senha forte |
+| `MQTT_BROKER` | Endereço do broker MQTT | `localhost` |
+| `MQTT_PORT` | Porta do broker | `1883` |
+| `MQTT_USER` | Usuário do broker | `dsm-mosquitto` |
+| `MQTT_PASSWORD` | Senha do broker | definida no `mosquitto_passwords.txt` |
+| `MQTT_TOPICO` | Tópicos assinados pelo backend | `dsm/#` |
+| `MQTT_HABILITADO` | Use `false` para rodar sem broker | `true` |
+
+Se `ADMIN_TOKEN_SECRET` ficar vazio, um segredo aleatório é gerado a cada início e todos os administradores precisam entrar de novo após reiniciar o servidor.
+
+O arquivo `.env` contém senhas e **não deve ser enviado ao repositório** (já está no `.gitignore`).
+
+## Aplicativo mobile
+
+O app em `frontend/DSM-conecta` apresenta o curso no celular, com a mesma navegação do site (Tela inicial, Grade curricular, Sobre nós, Formulário e Contato).
+
+```bash
+cd frontend/DSM-conecta
+npm install
+npm start
+```
+
+Abra o projeto pelo Expo no celular ou em um emulador Android/iOS.
+
+## API REST
+
+A documentação interativa (Swagger UI) fica em `/api/docs` e a especificação OpenAPI em `/api/openapi.json`. Todas as rotas usam o prefixo `/api`.
+
+**Autenticação:** `POST /api/administradores/login` devolve um token, válido por 8 horas, que deve ser enviado em `Authorization: Bearer <token>`. No Swagger UI, use o botão **Authorize**.
+
+| Grupo | Endpoints principais | Acesso |
+|---|---|---|
+| Conteúdo | `GET /painel/grade-atual`, `GET/POST/PUT/DELETE /painel`, `POST/GET /formularios` | leitura da grade e envio de mensagem são públicos; o restante exige token |
+| Métricas | `GET /metricas/resumo`, `GET /metricas/acessos` | token |
+| Tempo real | `GET /tempo-real/eventos` (SSE), `GET /tempo-real/status` | token |
+| Telemetria | `POST /telemetria` | envio público; leitura e alteração exigem token |
+| Pesquisas | `POST /fg`, `POST /fgc` | envio público; leitura e alteração exigem token |
+| Administradores | `/administradores` | token (o login é público) |
+| Sistema | `GET /saude` | público |
+
+Ao criar uma rota nova, documente-a em `backend/src/docs/openapi.js`. O teste `tests/api/docs.test.js` confere se tudo o que está documentado existe e se as rotas protegidas realmente recusam quem não tem token.
+
+## Testes e qualidade
+
+Dentro de `backend/`:
+
+```bash
+npm test       # testes com Jest
+npm run lint   # análise estática com ESLint
+```
+
+O workflow de CI (`.github/workflows/ci.yml`) roda a análise estática e os testes com Node.js 20 a cada push nas branches `main` e `pre-desenvolvimento` e em pull requests para a `main`.
+
+Há também um script de teste de carga que insere registros fictícios de telemetria em lote:
+
+```bash
+node scripts/loadTest.js
+```
 
 ## Equipe
 
-* Daniela Pereira Bosco
-* Emanuelly Araújo de Jesus
-* Lucas Rossi de Oliveira
-* Vitória Alejandra Bandeira dos Santos
-* Welber Eugenio dos Santos Junior
+- Daniela Pereira Bosco
+- Emanuelly Araújo de Jesus
+- Lucas Rossi de Oliveira
+- Vitória Alejandra Bandeira dos Santos
+- Welber Eugenio dos Santos Junior
 
-## Status do projeto
-
-🚧 **Em desenvolvimento**
-
-O projeto está em processo de desenvolvimento e novas funcionalidades serão adicionadas ao longo das próximas etapas.
+Projeto acadêmico do curso de Desenvolvimento de Software Multiplataforma da Fatec Zona Sul.
 
 ## Repositório
 
-```
 https://github.com/DSM-conecta/DSM-Conecta
-```
