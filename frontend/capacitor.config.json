@@ -1,0 +1,8 @@
+{
+  "appId": "br.edu.fatec.dsmconecta",
+  "appName": "dsm_conecta",
+  "webDir": "dist",
+  "server": {
+    "url": "https://dsm-conecta.onrender.com"
+  }
+}
