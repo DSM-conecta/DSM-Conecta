@@ -6,7 +6,7 @@ Plataforma de divulgação do curso de **Desenvolvimento de Software Multiplataf
 
 O DSM Conecta apresenta o curso a quem quer ingressar, recebe dúvidas e opiniões dos visitantes e oferece à equipe um painel administrativo com **telemetria em tempo real** do uso do site.
 
-> Para aprender a usar a plataforma, consulte o **Manual do Usuário** em [`docs/Manual-do-Usuario.docx`](docs/Manual-do-Usuario.docx).
+> Para aprender a usar a plataforma, consulte o **Manual do Usuário** em [`Manual_do_Usuario_DSM_CONECTA.pdf`](Manual_do_Usuario_DSM_CONECTA.pdf).
 
 ## Sumário
 
